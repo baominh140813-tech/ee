@@ -1,0 +1,114 @@
+--[[ SCRIPT CRASH - HIỂN THỊ CHỮ BẰNG BILLBOARDGUI + CONSOLE ]]
+--[[ Không dùng ScreenGui, tránh bị chặn ]]
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Workspace = game:GetService("Workspace")
+
+-- HÀM TẠO BILLBOARDGUI TRÊN ĐẦU NGƯỜI CHƠI
+local function CreateBillboardText()
+    local char = LocalPlayer.Character
+    if not char or not char:FindFirstChild("Head") then
+        print("[Lỗi] Không tìm thấy Head để gắn Billboard")
+        return nil
+    end
+    
+    local bill = Instance.new("BillboardGui")
+    bill.Name = "CrashBillboard"
+    bill.Size = UDim2.new(0, 800, 0, 300)
+    bill.StudsOffset = Vector3.new(0, 5, 0)
+    bill.MaxDistance = 1000
+    bill.Parent = char.Head
+    
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, 0, 1, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    frame.BackgroundTransparency = 0.5
+    frame.BorderSizePixel = 0
+    frame.Parent = bill
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = "MÀY THẰNG ÓC LỒN"
+    label.TextColor3 = Color3.fromRGB(255, 0, 0)
+    label.TextScaled = true
+    label.Font = Enum.Font.SourceSansBold
+    label.TextStrokeTransparency = 0
+    label.TextStrokeColor3 = Color3.fromRGB(255, 255, 255)
+    label.Parent = frame
+    
+    return bill, label
+end
+
+-- HIỂN THỊ CHỮ TRÊN CONSOLE (DỰ PHÒNG)
+local function PrintToConsole()
+    print("========================================")
+    print("        MÀY THẰNG ÓC LỒN")
+    print("========================================")
+    for i = 1, 10 do
+        print("🔴 MÀY THẰNG ÓC LỒN 🔴")
+    end
+end
+
+-- GÂY CRASH
+local function ForceCrash()
+    -- Spam bộ nhớ
+    spawn(function()
+        local data = {}
+        for i = 1, 1000000 do
+            data[i] = string.rep("A", 100000)
+            if i % 1000 == 0 then task.wait() end
+        end
+    end)
+
+    -- Spam object
+    spawn(function()
+        for i = 1, 50000 do
+            local part = Instance.new("Part")
+            part.Size = Vector3.new(100, 100, 100)
+            part.Position = Vector3.new(math.random(-10000, 10000), math.random(-10000, 10000), math.random(-10000, 10000))
+            part.Anchored = true
+            part.Transparency = 1
+            part.Parent = Workspace
+            task.wait()
+        end
+    end)
+
+    -- Spam GUI (dự phòng, nhưng không cần hiển thị)
+    spawn(function()
+        for i = 1, 2000 do
+            local gui = Instance.new("ScreenGui")
+            gui.Name = "SpamGUI_" .. i
+            gui.Parent = LocalPlayer:FindFirstChild("PlayerGui") or game:GetService("CoreGui")
+            task.wait()
+        end
+    end)
+
+    wait(2)
+    pcall(function() game:Shutdown() end)
+end
+
+-- CHẠY CHÍNH
+local function Main()
+    -- In ra console trước
+    PrintToConsole()
+    
+    -- Tạo Billboard
+    local bill, label = CreateBillboardText()
+    if bill then
+        print("[OK] Billboard đã được tạo trên đầu nhân vật")
+    else
+        print("[WARN] Không tạo được Billboard, vẫn crash")
+    end
+    
+    -- Chờ 1 giây để hiển thị
+    task.wait(1)
+    
+    -- Crash
+    ForceCrash()
+end
+
+-- BẮT ĐẦU
+spawn(Main)
+print("[Auto-Start] Script đã chạy. Chữ sẽ hiển thị trên đầu nhân vật và console.")
